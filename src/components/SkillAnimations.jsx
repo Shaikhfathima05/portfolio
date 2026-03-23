@@ -175,3 +175,55 @@ export function StaggeredCards({ children, className = '' }) {
     </div>
   );
 }
+
+/* ============ GridPattern ============ */
+export function GridPattern({ width = 40, height = 40 }) {
+  return (
+    <div className="absolute inset-0 pointer-events-none [mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)] z-0">
+      <svg aria-hidden="true" className="absolute inset-0 h-full w-full stroke-white/10 fill-white/5">
+        <defs>
+          <pattern
+            id="grid-pattern"
+            width={width}
+            height={height}
+            patternUnits="userSpaceOnUse"
+            x="-1"
+            y="-1"
+          >
+            <path
+              d={`M.5 ${height}V.5H${width}`}
+              fill="none"
+              strokeDasharray={0}
+            />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" strokeWidth={0} fill="url(#grid-pattern)" />
+      </svg>
+    </div>
+  );
+}
+
+/* ============ NumberTicker ============ */
+export function NumberTicker({ value, duration = 2, className = '' }) {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: '-50px' });
+
+  useEffect(() => {
+    if (!isInView) return;
+    const end = parseInt(value.toString().replace(/[^0-9]/g, ''));
+    if (isNaN(end)) return;
+    const totalFrames = duration * 60;
+    let frame = 0;
+    const timer = setInterval(() => {
+      frame++;
+      const progress = frame / totalFrames;
+      const currentCount = Math.round(end * (1 - Math.pow(1 - progress, 3)));
+      setCount(currentCount);
+      if (frame === totalFrames) clearInterval(timer);
+    }, 1000 / 60);
+    return () => clearInterval(timer);
+  }, [value, duration, isInView]);
+
+  return <span ref={ref} className={className}>{count}{value.toString().replace(/[0-9]/g, '')}</span>;
+}
